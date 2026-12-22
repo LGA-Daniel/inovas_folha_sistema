@@ -1,0 +1,1430 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>INOVAS PE — Sistema Offline de Gestão de Folha e Prestação de Contas</title>
+  <style>
+    :root {
+      --navy: #0B2E59;
+      --blue: #0077C8;
+      --blue-light: #E8F3FC;
+      --bg: #F1F5F9;
+      --white: #FFFFFF;
+      --border: #CBD5E1;
+      --text: #1E293B;
+      --muted: #64748B;
+      --success: #0F766E;
+      --danger: #B91C1C;
+      --warning: #B45309;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: "Segoe UI", Roboto, Arial, sans-serif; }
+    body { background: var(--bg); color: var(--text); font-size: 13.5px; }
+
+    /* Máscara Institucional com Logomarca INOVAS PE */
+    .topbar {
+      background: var(--white);
+      border-bottom: 4px solid var(--navy);
+      padding: 10px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      box-shadow: 0 2px 6px rgba(11,46,89,0.08);
+    }
+    .brand-area { display: flex; align-items: center; gap: 16px; }
+    .brand-area img { height: 54px; width: auto; object-fit: contain; }
+    .brand-title h1 { font-size: 16px; color: var(--navy); font-weight: 700; letter-spacing: 0.3px; }
+    .brand-title p { font-size: 11.5px; color: var(--muted); }
+
+    .context-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--blue-light);
+      padding: 8px 14px;
+      border-radius: 8px;
+      border: 1px solid #BFDBFE;
+    }
+    .context-bar label { font-weight: 700; color: var(--navy); font-size: 12px; }
+    .context-bar select {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      background: var(--white);
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    /* Navegação por Módulos */
+    .nav-tabs {
+      background: var(--navy);
+      padding: 0 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px;
+    }
+    .nav-tabs a {
+      color: #E2E8F0;
+      text-decoration: none;
+      padding: 11px 14px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border-bottom: 3px solid transparent;
+      transition: 0.15s;
+    }
+    .nav-tabs a:hover { background: rgba(255,255,255,0.08); color: #FFF; }
+    .nav-tabs a.active {
+      background: rgba(0,119,200,0.28);
+      color: #FFFFFF;
+      border-bottom: 3px solid #38BDF8;
+    }
+
+    .container { max-width: 1420px; margin: 18px auto; padding: 0 20px 40px; }
+
+    .alert {
+      padding: 10px 16px;
+      border-radius: 6px;
+      margin-bottom: 14px;
+      font-weight: 600;
+      border-left: 4px solid var(--blue);
+      background: #EFF6FF;
+      color: var(--navy);
+    }
+    .alert-success { border-left-color: var(--success); background: #CCFBF1; color: #115E59; }
+    .alert-warning { border-left-color: var(--warning); background: #FEF3C7; color: #92400E; }
+
+    /* Cards & KPIs */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+    .kpi-card {
+      background: var(--white);
+      border-radius: 8px;
+      padding: 14px 16px;
+      border: 1px solid var(--border);
+      border-top: 4px solid var(--blue);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .kpi-card.navy { border-top-color: var(--navy); }
+    .kpi-card.green { border-top-color: var(--success); }
+    .kpi-card.red { border-top-color: var(--danger); }
+    .kpi-label { font-size: 11px; text-transform: uppercase; font-weight: 700; color: var(--muted); }
+    .kpi-val { font-size: 20px; font-weight: 800; color: var(--navy); margin-top: 4px; }
+    .kpi-sub { font-size: 11px; color: var(--muted); margin-top: 3px; }
+
+    .card {
+      background: var(--white);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+    }
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--bg);
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .card-header h2 { font-size: 15px; color: var(--navy); font-weight: 700; }
+
+    /* Formulários */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 12px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 4px; }
+    .form-group label { font-size: 11.5px; font-weight: 700; color: var(--navy); }
+    .form-group input, .form-group select, .form-group textarea {
+      padding: 7px 10px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 13px;
+      background: #FFF;
+    }
+    .form-group input:focus, .form-group select:focus { outline: none; border-color: var(--blue); }
+    .readonly-box { background: #F8FAFC !important; font-weight: 700; color: var(--navy); }
+
+    .btn {
+      padding: 8px 16px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 700;
+      font-size: 12.5px;
+      cursor: pointer;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary { background: var(--navy); color: #FFF; }
+    .btn-primary:hover { background: #14437A; }
+    .btn-blue { background: var(--blue); color: #FFF; }
+    .btn-success { background: var(--success); color: #FFF; }
+    .btn-danger { background: var(--danger); color: #FFF; padding: 5px 10px; font-size: 11.5px; }
+    .btn-outline { background: #FFF; border: 1px solid var(--navy); color: var(--navy); }
+
+    /* Tabelas */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+    th {
+      background: var(--navy);
+      color: #FFF;
+      text-align: left;
+      padding: 8px 10px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    td { padding: 7px 10px; border-bottom: 1px solid #E2E8F0; vertical-align: middle; }
+    tr:nth-child(even) td { background: #F8FAFC; }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+    .badge {
+      padding: 2px 8px;
+      border-radius: 12px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-block;
+    }
+    .badge-pf { background: #DBEAFE; color: #1E40AF; }
+    .badge-pj { background: #FEF3C7; color: #92400E; }
+    .badge-ativo { background: #DCFCE7; color: #166534; }
+    .badge-demitido { background: #FEE2E2; color: #991B1B; }
+
+    .calc-preview {
+      background: #F0F9FF;
+      border: 1px solid #BAE6FD;
+      border-radius: 6px;
+      padding: 10px 14px;
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      align-items: center;
+    }
+    .calc-preview div span { display: block; font-size: 11px; color: var(--muted); font-weight: 700; }
+    .calc-preview div strong { font-size: 15px; color: var(--navy); }
+  </style>
+</head>
+<body>
+
+  <!-- MÁSCARA INSTITUCIONAL COM LOGOMARCA INOVAS PE -->
+  <header class="topbar">
+    <div class="brand-area">
+      <img src="{{ url_for('static', filename='img/logo_inovas.png') }}" alt="INOVAS PE">
+      <div class="brand-title">
+        <h1>SISTEMA INTEGRADO DE FOLHA DE PAGAMENTO E PRESTAÇÃO DE CONTAS</h1>
+        <p>INOVAS PE — Instituto de Inovação e Assistência em Saúde de Pernambuco | CNPJ: 05.391.279/0001-03 | Modo Servidor Local Offline</p>
+      </div>
+    </div>
+
+    <!-- SELETOR DE CIDADE E COMPETÊNCIA (MÊS/ANO) -->
+    <form method="GET" action="/" class="context-bar">
+      <input type="hidden" name="aba" value="{{ aba }}">
+      <label>CIDADE / CONTRATO:</label>
+      <select name="municipio_id" onchange="this.form.submit()">
+        {% for m in municipios %}
+          <option value="{{ m.id }}" {% if mun_atual and m.id == mun_atual.id %}selected{% endif %}>
+            {{ m.nome }}/{{ m.uf }}
+          </option>
+        {% endfor %}
+      </select>
+
+      <label>COMPETÊNCIA (MÊS/ANO):</label>
+      <select name="competencia_id" onchange="this.form.submit()">
+        {% for c in competencias %}
+          <option value="{{ c.id }}" {% if comp_atual and c.id == comp_atual.id %}selected{% endif %}>
+            {{ c.competencia_str }}
+          </option>
+        {% endfor %}
+      </select>
+    </form>
+  </header>
+
+  <!-- MENU DE NAVEGAÇÃO -->
+  <nav class="nav-tabs">
+    <a href="/?municipio_id={{ mun_atual.id if mun_atual else '' }}&competencia_id={{ comp_atual.id if comp_atual else '' }}&aba=dashboard" class="{% if aba=='dashboard' %}active{% endif %}">1. Painel & Conciliação</a>
+    <a href="/?municipio_id={{ mun_atual.id if mun_atual else '' }}&competencia_id={{ comp_atual.id if comp_atual else '' }}&aba=folha" class="{% if aba=='folha' %}active{% endif %}">2. Folha de Pagamento (PF/PJ/Piso)</a>
+    <a href="/?municipio_id={{ mun_atual.id if mun_atual else '' }}&competencia_id={{ comp_atual.id if comp_atual else '' }}&aba=relatorios_blocos" class="{% if aba=='relatorios_blocos' %}active{% endif %}">3. Relatórios por Blocos & Entradas</a>
+    <a href="/?municipio_id={{ mun_atual.id if mun_atual else '' }}&competencia_id={{ comp_atual.id if comp_atual else '' }}&aba=conciliacao" class="{% if aba=='conciliacao' %}active{% endif %}">4. Repasses, Operacionalização & Conciliação</a>
+    <a href="/?municipio_id={{ mun_atual.id if mun_atual else '' }}&competencia_id={{ comp_atual.id if comp_atual else '' }}&aba=financeiro" class="{% if aba=='financeiro' %}active{% endif %}">5. Entradas, Saídas, Custos & Impostos</a>
+    <a href="/?municipio_id={{ mun_atual.id if mun_atual else '' }}&competencia_id={{ comp_atual.id if comp_atual else '' }}&aba=atividades" class="{% if aba=='atividades' %}active{% endif %}">6. Campanhas, Eventos & Ações</a>
+    <a href="/?municipio_id={{ mun_atual.id if mun_atual else '' }}&competencia_id={{ comp_atual.id if comp_atual else '' }}&aba=profissionais" class="{% if aba=='profissionais' %}active{% endif %}">7. Cadastro Profissionais</a>
+    <a href="/?municipio_id={{ mun_atual.id if mun_atual else '' }}&competencia_id={{ comp_atual.id if comp_atual else '' }}&aba=admissoes_demissoes" class="{% if aba=='admissoes_demissoes' %}active{% endif %}">8. Admissões & Demissões</a>
+    <a href="/?municipio_id={{ mun_atual.id if mun_atual else '' }}&competencia_id={{ comp_atual.id if comp_atual else '' }}&aba=prestacao_contas" class="{% if aba=='prestacao_contas' %}active{% endif %}">9. Prestação de Contas (Anexos 1 e 2)</a>
+    <a href="/?municipio_id={{ mun_atual.id if mun_atual else '' }}&competencia_id={{ comp_atual.id if comp_atual else '' }}&aba=cadastro_municipio" class="{% if aba=='cadastro_municipio' %}active{% endif %}">10. Município, Contrato & Unidades</a>
+  </nav>
+
+  <main class="container">
+    {% with messages = get_flashed_messages(with_categories=true) %}
+      {% if messages %}
+        {% for cat, msg in messages %}
+          <div class="alert alert-{{ cat }}">{{ msg }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+
+    <!-- ==================== ABA 1: DASHBOARD ==================== -->
+    {% if aba == 'dashboard' %}
+      <div class="kpi-grid">
+        <div class="kpi-card navy">
+          <div class="kpi-label">Repasse da Secretaria (Folha)</div>
+          <div class="kpi-val">{{ conciliacao.repasse_folha | brl }}</div>
+          <div class="kpi-sub">Competência {{ comp_atual.competencia_str if comp_atual else '-' }}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Taxa Operacionalização ({{ conciliacao.pct_operacionalizacao }}%)</div>
+          <div class="kpi-val">{{ conciliacao.valor_operacionalizacao_folha | brl }}</div>
+          <div class="kpi-sub">Líquido p/ Folha: {{ conciliacao.repasse_liquido_disponivel_folha | brl }}</div>
+        </div>
+        <div class="kpi-card green">
+          <div class="kpi-label">Total Líquido Pago aos Profissionais</div>
+          <div class="kpi-val">{{ conciliacao.total_liquido_profissionais | brl }}</div>
+          <div class="kpi-sub">{{ conciliacao.qtd_lancamentos }} lançamentos | Piso Enf.: {{ conciliacao.total_piso_enf | brl }}</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Impostos Retidos (11% PF / 15% PJ)</div>
+          <div class="kpi-val">{{ conciliacao.total_impostos_retidos | brl }}</div>
+          <div class="kpi-sub">Bruto Tributável: {{ conciliacao.total_bruto_trib | brl }}</div>
+        </div>
+        <div class="kpi-card {% if (conciliacao.saldo_pos_folha_e_impostos or 0) < 0 %}red{% else %}green{% endif %}">
+          <div class="kpi-label">Saldo Conciliação da Folha</div>
+          <div class="kpi-val">{{ conciliacao.saldo_pos_folha_e_impostos | brl }}</div>
+          <div class="kpi-sub">Repasse - Operac. - Líquido - Impostos</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Dados Fixos do Instrumento Contratual — {{ mun_atual.nome if mun_atual else '' }}/{{ mun_atual.uf if mun_atual else '' }}</h2>
+          {% if comp_atual %}
+          <div style="display:flex; gap:8px;">
+            <a href="/exportar/excel/{{ comp_atual.id }}" class="btn btn-success">Exportar Planilha Controle (Anexo 1 .XLSX)</a>
+            <a href="/exportar/docx/{{ comp_atual.id }}" class="btn btn-primary">Exportar Relatório Prestação de Contas (Anexo 2 .DOCX)</a>
+          </div>
+          {% endif %}
+        </div>
+        {% if mun_atual %}
+        <table>
+          <tr>
+            <td><strong>Contratante:</strong> {{ mun_atual.contratante }}</td>
+            <td><strong>CNPJ Contratante:</strong> {{ mun_atual.cnpj_contratante }}</td>
+            <td><strong>Instrumento:</strong> {{ mun_atual.instrumento_contrato }}</td>
+          </tr>
+          <tr>
+            <td><strong>Processo:</strong> {{ mun_atual.processo_licitatorio }}</td>
+            <td><strong>Credenciamento:</strong> {{ mun_atual.credenciamento }}</td>
+            <td><strong>Vigência:</strong> {{ mun_atual.vigencia_inicio }} a {{ mun_atual.vigencia_fim }}</td>
+          </tr>
+          <tr>
+            <td><strong>Valor Global:</strong> {{ mun_atual.valor_global | brl }}</td>
+            <td><strong>Conta Corrente:</strong> {{ mun_atual.conta_corrente }}</td>
+            <td><strong>Conta Aplicação:</strong> {{ mun_atual.conta_aplicacao }}</td>
+          </tr>
+        </table>
+        {% endif %}
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Resumo da Folha por Bloco / Setor ({{ comp_atual.competencia_str if comp_atual else '' }})</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Bloco do Relatório</th>
+                <th class="num">Profissionais</th>
+                <th class="num">Bruto Tributável</th>
+                <th class="num">Impostos Retidos</th>
+                <th class="num">Comp. Piso Enfermagem (Isento)</th>
+                <th class="num">Valor Líquido Pago</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for b in blocos_resumo %}
+              <tr>
+                <td><strong>{{ b.bloco_relatorio }}</strong></td>
+                <td class="num">{{ b.qtd }}</td>
+                <td class="num">{{ b.bruto_trib | brl }}</td>
+                <td class="num">{{ b.impostos | brl }}</td>
+                <td class="num">{{ b.piso_enf | brl }}</td>
+                <td class="num"><strong>{{ b.liquido | brl }}</strong></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- ==================== ABA 2: FOLHA DE PAGAMENTO ==================== -->
+    {% if aba == 'folha' and mun_atual and comp_atual %}
+      <div class="card">
+        <div class="card-header">
+          <h2>Lançamento na Folha de Pagamento — {{ mun_atual.nome }}/{{ mun_atual.uf }} ({{ comp_atual.competencia_str }})</h2>
+        </div>
+        <form method="POST" action="/folha/lancar" id="formFolha">
+          <input type="hidden" name="municipio_id" value="{{ mun_atual.id }}">
+          <input type="hidden" name="competencia_id" value="{{ comp_atual.id }}">
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label>1. Profissional Cadastrado</label>
+              <select name="profissional_id" id="selProf" required onchange="preencherDadosProf()">
+                <option value="">-- Selecione o Profissional --</option>
+                {% for p in profissionais %}
+                  <option value="{{ p.id }}"
+                    data-unidade="{{ p.unidade_id or '' }}"
+                    data-funcao="{{ p.funcao }}"
+                    data-vinculo="{{ p.tipo_vinculo }}"
+                    data-imposto="{{ p.percentual_imposto }}"
+                    data-bruto="{{ p.salario_base_bruto }}"
+                    data-plantao="{{ p.valor_plantao_unitario }}"
+                    data-piso="{{ p.complemento_piso_enfermagem }}">
+                    {{ p.nome_completo }} ({{ p.funcao }} - {{ p.tipo_vinculo }})
+                  </option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>2. Unidade de Saúde de Vínculo</label>
+              <select name="unidade_id" id="selUnidade">
+                {% for u in unidades %}
+                  <option value="{{ u.id }}">{{ u.nome_unidade }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>3. Função do Profissional</label>
+              <input type="text" name="funcao_snapshot" id="inpFuncao" required>
+            </div>
+
+            <div class="form-group">
+              <label>4. Tipo de Vínculo (PF ou PJ)</label>
+              <select name="tipo_vinculo" id="selVinculo" onchange="ajustarImpostoPadrao()">
+                <option value="PF">PF (Pessoa Física — 11%)</option>
+                <option value="PJ">PJ (Pessoa Jurídica — 15%)</option>
+              </select>
+            </div>
+
+            <div class="form-group">
+              <label>5. Valor Bruto Base (R$)</label>
+              <input type="number" step="0.01" name="valor_bruto_base" id="inpBruto" value="0" oninput="recalcularFolha()">
+            </div>
+
+            <div class="form-group">
+              <label>8. Valor Unitário Plantão Extra (R$)</label>
+              <input type="number" step="0.01" name="valor_unitario_plantao" id="inpValPlantao" value="0" oninput="recalcularFolha()">
+            </div>
+
+            <div class="form-group">
+              <label>9. Qtd. de Plantões Extras</label>
+              <input type="number" step="0.5" name="qtd_plantoes_extras" id="inpQtdPlantao" value="0" oninput="recalcularFolha()">
+            </div>
+
+            <div class="form-group">
+              <label>6. Percentual de Imposto (%)</label>
+              <input type="number" step="0.01" name="percentual_imposto" id="inpPctImposto" value="11" oninput="recalcularFolha()">
+            </div>
+
+            <div class="form-group">
+              <label>10. Complemento Piso Enfermagem (ISENTO)</label>
+              <input type="number" step="0.01" name="complemento_piso_enfermagem" id="inpPiso" value="0" oninput="recalcularFolha()">
+            </div>
+
+            <div class="form-group">
+              <label>Outros Acréscimos Tributáveis (R$)</label>
+              <input type="number" step="0.01" name="outros_acrescimos" id="inpAcresc" value="0" oninput="recalcularFolha()">
+            </div>
+
+            <div class="form-group">
+              <label>Outros Descontos (R$)</label>
+              <input type="number" step="0.01" name="outros_descontos" id="inpDesc" value="0" oninput="recalcularFolha()">
+            </div>
+
+            <div class="form-group">
+              <label>Bloco de Extração (Relatório Mensal)</label>
+              <input type="text" name="bloco_relatorio" value="Bloco 01 - Atenção Hospitalar" list="listaBlocos">
+              <datalist id="listaBlocos">
+                <option value="Bloco 01 - Atenção Hospitalar">
+                <option value="Bloco 02 - Atenção Primária (ESF)">
+                <option value="Bloco 03 - Ambulatório Especializado">
+                <option value="Bloco 04 - Equipe Multiprofissional (E-Multi)">
+                <option value="Bloco 05 - Plantões Extras / Mutirões">
+              </datalist>
+            </div>
+
+            <div class="form-group">
+              <label>Tipo de Entrada</label>
+              <input type="text" name="tipo_entrada" value="Mensalista / Plantonista" list="listaTipos">
+              <datalist id="listaTipos">
+                <option value="Mensalista / Plantonista">
+                <option value="Plantão Extra">
+                <option value="Enfermagem / Piso">
+                <option value="Produção / Procedimento PJ">
+              </datalist>
+            </div>
+
+            <div class="form-group">
+              <label>Status do Pagamento</label>
+              <select name="status_pagamento">
+                <option value="Pago">Pago</option>
+                <option value="Pendente">Pendente</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="calc-preview">
+            <div><span>Total Plantões Extras</span><strong id="prevPlantoes">R$ 0,00</strong></div>
+            <div><span>Bruto Tributável</span><strong id="prevBrutoTrib">R$ 0,00</strong></div>
+            <div><span>Imposto Retido</span><strong id="prevImposto" style="color:#B91C1C;">R$ 0,00</strong></div>
+            <div><span>Piso Enfermagem (Isento)</span><strong id="prevPiso" style="color:#0F766E;">R$ 0,00</strong></div>
+            <div><span>7. VALOR LÍQUIDO A PAGAR</span><strong id="prevLiquido" style="font-size:18px; color:#0B2E59;">R$ 0,00</strong></div>
+            <div style="margin-left:auto;">
+              <button type="submit" class="btn btn-primary">+ Lançar na Folha</button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Folha de Pagamento Lançada — {{ comp_atual.competencia_str }}</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Bloco / Tipo</th>
+                <th>Unidade</th>
+                <th>Profissional</th>
+                <th>Função</th>
+                <th>Vínculo</th>
+                <th class="num">Bruto Base</th>
+                <th class="num">Plantões</th>
+                <th class="num">Imposto</th>
+                <th class="num">Piso Enf. (Isento)</th>
+                <th class="num">Valor Líquido</th>
+                <th>Ação</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for f in folhas %}
+              <tr>
+                <td><strong>{{ f.bloco_relatorio }}</strong><br><small style="color:#64748B;">{{ f.tipo_entrada }}</small></td>
+                <td>{{ f.nome_unidade }}</td>
+                <td><strong>{{ f.nome_completo }}</strong><br><small>{{ f.cpf_cnpj }}</small></td>
+                <td>{{ f.funcao_snapshot }}</td>
+                <td><span class="badge badge-{{ f.tipo_vinculo|lower }}">{{ f.tipo_vinculo }} ({{ f.percentual_imposto }}%)</span></td>
+                <td class="num">{{ f.valor_bruto_base | brl }}</td>
+                <td class="num">{{ f.qtd_plantoes_extras }}x ({{ f.valor_total_plantoes | brl }})</td>
+                <td class="num" style="color:#B91C1C;">-{{ f.valor_imposto | brl }}</td>
+                <td class="num" style="color:#0F766E;">+{{ f.complemento_piso_enfermagem | brl }}</td>
+                <td class="num"><strong>{{ f.valor_liquido | brl }}</strong></td>
+                <td>
+                  <form method="POST" action="/folha/excluir/{{ f.id }}" onsubmit="return confirm('Remover este lançamento?');">
+                    <input type="hidden" name="municipio_id" value="{{ mun_atual.id }}">
+                    <input type="hidden" name="competencia_id" value="{{ comp_atual.id }}">
+                    <button type="submit" class="btn btn-danger">Excluir</button>
+                  </form>
+                </td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- ==================== ABA 3: RELATÓRIOS POR BLOCOS E TIPOS DE ENTRADAS ==================== -->
+    {% if aba == 'relatorios_blocos' and comp_atual %}
+      <div class="card">
+        <div class="card-header">
+          <h2>11. Relatório Mensal Separado por Blocos — {{ mun_atual.nome }} ({{ comp_atual.competencia_str }})</h2>
+          <a href="/exportar/excel/{{ comp_atual.id }}" class="btn btn-success">Baixar Excel Completo por Blocos</a>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Bloco</th>
+                <th class="num">Qtd. Lançamentos</th>
+                <th class="num">Bruto Tributável</th>
+                <th class="num">Impostos Retidos</th>
+                <th class="num">Piso Enfermagem (Isento)</th>
+                <th class="num">Total Líquido</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for b in blocos_resumo %}
+              <tr>
+                <td><strong>{{ b.bloco_relatorio }}</strong></td>
+                <td class="num">{{ b.qtd }}</td>
+                <td class="num">{{ b.bruto_trib | brl }}</td>
+                <td class="num">{{ b.impostos | brl }}</td>
+                <td class="num">{{ b.piso_enf | brl }}</td>
+                <td class="num"><strong>{{ b.liquido | brl }}</strong></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Relatório Mensal Separado por Tipo de Entrada e Vínculo (PF / PJ)</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tipo de Entrada</th>
+                <th>Vínculo</th>
+                <th class="num">Qtd.</th>
+                <th class="num">Bruto Tributável</th>
+                <th class="num">Impostos</th>
+                <th class="num">Piso Enfermagem</th>
+                <th class="num">Líquido Pago</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for t in tipos_resumo %}
+              <tr>
+                <td><strong>{{ t.tipo_entrada }}</strong></td>
+                <td><span class="badge badge-{{ t.tipo_vinculo|lower }}">{{ t.tipo_vinculo }}</span></td>
+                <td class="num">{{ t.qtd }}</td>
+                <td class="num">{{ t.bruto_trib | brl }}</td>
+                <td class="num">{{ t.impostos | brl }}</td>
+                <td class="num">{{ t.piso_enf | brl }}</td>
+                <td class="num"><strong>{{ t.liquido | brl }}</strong></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- ==================== ABA 4: REPASSES, OPERACIONALIZAÇÃO E CONCILIAÇÃO ==================== -->
+    {% if aba == 'conciliacao' and mun_atual %}
+      <div class="card">
+        <div class="card-header">
+          <h2>12, 13, 14 & 19. Abrir/Atualizar Competência (Mês/Ano), Repasse SMS e Taxa de Operacionalização</h2>
+        </div>
+        <form method="POST" action="/competencias/salvar">
+          <input type="hidden" name="municipio_id" value="{{ mun_atual.id }}">
+          <input type="hidden" name="aba_retorno" value="conciliacao">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Ano</label>
+              <input type="number" name="ano" value="{{ comp_atual.ano if comp_atual else 2026 }}" required>
+            </div>
+            <div class="form-group">
+              <label>Mês (1 a 12)</label>
+              <input type="number" min="1" max="12" name="mes" value="{{ comp_atual.mes if comp_atual else 10 }}" required>
+            </div>
+            <div class="form-group">
+              <label>12. Valor Repassado pela Secretaria (Folha R$)</label>
+              <input type="number" step="0.01" name="valor_repasse_folha" value="{{ comp_atual.valor_repasse_folha if comp_atual else 0 }}" required>
+            </div>
+            <div class="form-group">
+              <label>13. Percentual de Operacionalização INOVAS (%)</label>
+              <input type="number" step="0.01" name="percentual_operacionalizacao" value="{{ comp_atual.percentual_operacionalizacao if comp_atual else mun_atual.percentual_operacionalizacao_padrao }}" required>
+            </div>
+            <div class="form-group">
+              <label>Saldo Anterior C/C (R$)</label>
+              <input type="number" step="0.01" name="saldo_anterior_cc" value="{{ comp_atual.saldo_anterior_cc if comp_atual else 0 }}">
+            </div>
+            <div class="form-group">
+              <label>Saldo Anterior Aplicação (R$)</label>
+              <input type="number" step="0.01" name="saldo_anterior_aplicacao" value="{{ comp_atual.saldo_anterior_aplicacao if comp_atual else 0 }}">
+            </div>
+            <div class="form-group">
+              <label>Rendimentos de Aplicação (R$)</label>
+              <input type="number" step="0.01" name="rendimentos_aplicacao" value="{{ comp_atual.rendimentos_aplicacao if comp_atual else 0 }}">
+            </div>
+            <div class="form-group">
+              <label>Tarifas Bancárias (R$)</label>
+              <input type="number" step="0.01" name="tarifas_bancarias" value="{{ comp_atual.tarifas_bancarias if comp_atual else 0 }}">
+            </div>
+            <div class="form-group">
+              <label>Saldo Final Real Extrato C/C (R$)</label>
+              <input type="number" step="0.01" name="saldo_final_real_cc" value="{{ comp_atual.saldo_final_real_cc if comp_atual else 0 }}">
+            </div>
+            <div class="form-group">
+              <label>Saldo Final Real Extrato Aplicação (R$)</label>
+              <input type="number" step="0.01" name="saldo_final_real_aplicacao" value="{{ comp_atual.saldo_final_real_aplicacao if comp_atual else 0 }}">
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <button type="submit" class="btn btn-primary">Salvar Competência & Recalcular Conciliação</button>
+          </div>
+        </form>
+      </div>
+
+      {% if comp_atual %}
+      <div class="card">
+        <div class="card-header">
+          <h2>14. Demonstrativo Automático de Conciliação — {{ comp_atual.competencia_str }}</h2>
+        </div>
+        <table>
+          <thead>
+            <tr>
+              <th>Etapa da Conciliação</th>
+              <th>Memória de Cálculo</th>
+              <th class="num">Valor (R$)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>1. (+) Valor Repassado pela Secretaria Municipal de Saúde</strong></td>
+              <td>Crédito contratual destinado à folha</td>
+              <td class="num"><strong>{{ conciliacao.repasse_folha | brl }}</strong></td>
+            </tr>
+            <tr>
+              <td><strong>2. (-) Percentual de Operacionalização INOVAS PE ({{ conciliacao.pct_operacionalizacao }}%)</strong></td>
+              <td>{{ conciliacao.pct_operacionalizacao }}% sobre {{ conciliacao.repasse_folha | brl }}</td>
+              <td class="num" style="color:#B91C1C;">-{{ conciliacao.valor_operacionalizacao_folha | brl }}</td>
+            </tr>
+            <tr>
+              <td><strong>3. (=) Valor Líquido Disponível para Execução da Folha</strong></td>
+              <td>Item 1 menos Item 2</td>
+              <td class="num"><strong>{{ conciliacao.repasse_liquido_disponivel_folha | brl }}</strong></td>
+            </tr>
+            <tr>
+              <td><strong>4. (-) Valor Líquido Pago aos Profissionais</strong></td>
+              <td>Base + Plantões - Impostos + Piso Enfermagem Isento</td>
+              <td class="num" style="color:#B91C1C;">-{{ conciliacao.total_liquido_profissionais | brl }}</td>
+            </tr>
+            <tr>
+              <td><strong>5. (=) Saldo após Pagamento Líquido aos Profissionais</strong></td>
+              <td>Disponível menos Líquido Pago (inclui reserva de impostos retidos)</td>
+              <td class="num"><strong>{{ conciliacao.saldo_pos_pagamento_liquido | brl }}</strong></td>
+            </tr>
+            <tr>
+              <td><strong>6. (-) Impostos Retidos na Fonte a Recolher (11% PF / 15% PJ)</strong></td>
+              <td>Obrigações fiscais retidas</td>
+              <td class="num" style="color:#B91C1C;">-{{ conciliacao.total_impostos_retidos | brl }}</td>
+            </tr>
+            <tr style="background:#E0F2FE;">
+              <td><strong>7. (=) SALDO FINAL CONCILIADO DA FOLHA NA COMPETÊNCIA</strong></td>
+              <td>Repasse - Operacionalização - Líquido Profissionais - Impostos</td>
+              <td class="num"><strong style="font-size:15px;">{{ conciliacao.saldo_pos_folha_e_impostos | brl }}</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    {% endif %}
+
+    <!-- ==================== ABA 5: ENTRADAS, SAÍDAS, CUSTOS E IMPOSTOS ==================== -->
+    {% if aba == 'financeiro' and mun_atual and comp_atual %}
+      <div class="card">
+        <div class="card-header">
+          <h2>15. Lançar Entradas, Saídas, Custos Operacionais, Despesas e Pagamento de Impostos</h2>
+        </div>
+        <form method="POST" action="/financeiro/lancar">
+          <input type="hidden" name="municipio_id" value="{{ mun_atual.id }}">
+          <input type="hidden" name="competencia_id" value="{{ comp_atual.id }}">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Data</label>
+              <input type="date" name="data_mov" required>
+            </div>
+            <div class="form-group">
+              <label>Tipo de Movimentação</label>
+              <select name="tipo_mov">
+                <option value="Entrada">Entrada (Repasse / Crédito)</option>
+                <option value="Saida">Saída (Despesa / Custo / Imposto)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Bloco / Categoria</label>
+              <select name="categoria_bloco">
+                <option value="Repasses Contratuais">Repasses Contratuais</option>
+                <option value="Recolhimento de Impostos">Recolhimento de Impostos (DARF/ISS/INSS)</option>
+                <option value="Taxa de Operacionalização">Taxa de Operacionalização INOVAS</option>
+                <option value="Custos Operacionais">Custos Operacionais / Consultoria</option>
+                <option value="Despesas Administrativas">Despesas Administrativas / Bancárias</option>
+                <option value="Rescisões e Encargos">Rescisões e Encargos Trabalhistas</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Rubrica / Descrição</label>
+              <input type="text" name="rubrica" required placeholder="Ex.: Pagamento DARF 11% PF">
+            </div>
+            <div class="form-group">
+              <label>Favorecido / Órgão</label>
+              <input type="text" name="favorecido_fornecedor" required>
+            </div>
+            <div class="form-group">
+              <label>CPF / CNPJ</label>
+              <input type="text" name="cpf_cnpj">
+            </div>
+            <div class="form-group">
+              <label>Nº Documento / NFS-e / Guia</label>
+              <input type="text" name="num_documento_nf">
+            </div>
+            <div class="form-group">
+              <label>Valor Bruto (R$)</label>
+              <input type="number" step="0.01" name="valor_bruto" required>
+            </div>
+            <div class="form-group">
+              <label>Imposto Retido (R$)</label>
+              <input type="number" step="0.01" name="valor_imposto_retido" value="0">
+            </div>
+            <div class="form-group">
+              <label>Valor Líquido (R$)</label>
+              <input type="number" step="0.01" name="valor_liquido" required>
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <button type="submit" class="btn btn-primary">+ Registrar Movimentação</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Extrato Analítico de Entradas, Saídas, Custos e Impostos — {{ comp_atual.competencia_str }}</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Data</th>
+                <th>Tipo</th>
+                <th>Categoria / Bloco</th>
+                <th>Rubrica</th>
+                <th>Favorecido</th>
+                <th>Doc / NF</th>
+                <th class="num">Valor Líquido</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for m in movimentacoes %}
+              <tr>
+                <td>{{ m.data_mov }}</td>
+                <td><span class="badge {% if m.tipo_mov=='Entrada' %}badge-ativo{% else %}badge-demitido{% endif %}">{{ m.tipo_mov }}</span></td>
+                <td>{{ m.categoria_bloco }}</td>
+                <td><strong>{{ m.rubrica }}</strong></td>
+                <td>{{ m.favorecido_fornecedor }}</td>
+                <td>{{ m.num_documento_nf }}</td>
+                <td class="num"><strong>{{ m.valor_liquido | brl }}</strong></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- ==================== ABA 6: CAMPANHAS, EVENTOS E AÇÕES DE SAÚDE ==================== -->
+    {% if aba == 'atividades' and mun_atual and comp_atual %}
+      <div class="card">
+        <div class="card-header">
+          <h2>18. Inserir Campanhas, Eventos e Ações Voltadas para a Saúde</h2>
+        </div>
+        <form method="POST" action="/atividades/lancar">
+          <input type="hidden" name="municipio_id" value="{{ mun_atual.id }}">
+          <input type="hidden" name="competencia_id" value="{{ comp_atual.id }}">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Tipo de Atividade</label>
+              <select name="tipo_atividade">
+                <option value="Campanha">Campanha de Saúde</option>
+                <option value="Evento">Evento Institucional</option>
+                <option value="Ação de Saúde">Ação de Saúde</option>
+                <option value="Mutirão">Mutirão Assistencial</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Título da Campanha / Evento</label>
+              <input type="text" name="titulo" required placeholder="Ex.: Outubro Rosa / Mutirão de Mamografia">
+            </div>
+            <div class="form-group">
+              <label>Unidade Vinculada</label>
+              <select name="unidade_id">
+                {% for u in unidades %}
+                  <option value="{{ u.id }}">{{ u.nome_unidade }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Data de Realização</label>
+              <input type="date" name="data_realizacao" required>
+            </div>
+            <div class="form-group">
+              <label>Público Atendido (Qtd)</label>
+              <input type="number" name="publico_atendido" value="0">
+            </div>
+            <div class="form-group">
+              <label>Valor do Repasse (R$)</label>
+              <input type="number" step="0.01" name="valor_repasse" required>
+            </div>
+            <div class="form-group">
+              <label>% Operacionalização INOVAS</label>
+              <input type="number" step="0.01" name="percentual_operacionalizacao" value="{{ comp_atual.percentual_operacionalizacao }}">
+            </div>
+            <div class="form-group">
+              <label>Custos de Execução da Ação (R$)</label>
+              <input type="number" step="0.01" name="custo_execucao" required>
+            </div>
+            <div class="form-group">
+              <label>Descrição Detalhada</label>
+              <input type="text" name="descricao_detalhada">
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <button type="submit" class="btn btn-primary">+ Salvar Atividade de Saúde</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Campanhas, Eventos e Ações Registradas — {{ comp_atual.competencia_str }}</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Tipo</th>
+                <th>Título</th>
+                <th>Unidade</th>
+                <th>Data</th>
+                <th class="num">Público</th>
+                <th class="num">Repasse</th>
+                <th class="num">Operacionalização</th>
+                <th class="num">Custo Execução</th>
+                <th class="num">Saldo</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for a in atividades %}
+              <tr>
+                <td><strong>{{ a.tipo_atividade }}</strong></td>
+                <td>{{ a.titulo }}<br><small>{{ a.descricao_detalhada }}</small></td>
+                <td>{{ a.nome_unidade }}</td>
+                <td>{{ a.data_realizacao }}</td>
+                <td class="num">{{ a.publico_atendido }}</td>
+                <td class="num">{{ a.valor_repasse | brl }}</td>
+                <td class="num">{{ a.valor_operacionalizacao | brl }} ({{ a.percentual_operacionalizacao }}%)</td>
+                <td class="num">{{ a.custo_execucao | brl }}</td>
+                <td class="num"><strong>{{ a.saldo_atividade | brl }}</strong></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- ==================== ABA 7: CADASTRO DE PROFISSIONAIS ==================== -->
+    {% if aba == 'profissionais' and mun_atual %}
+      <div class="card">
+        <div class="card-header">
+          <h2>Cadastrar Novo Profissional — {{ mun_atual.nome }}/{{ mun_atual.uf }}</h2>
+        </div>
+        <form method="POST" action="/profissionais/salvar">
+          <input type="hidden" name="municipio_id" value="{{ mun_atual.id }}">
+          <input type="hidden" name="competencia_id" value="{{ comp_atual.id if comp_atual else '' }}">
+          <input type="hidden" name="aba_retorno" value="profissionais">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Nome Completo</label>
+              <input type="text" name="nome_completo" required>
+            </div>
+            <div class="form-group">
+              <label>CPF ou CNPJ</label>
+              <input type="text" name="cpf_cnpj" required>
+            </div>
+            <div class="form-group">
+              <label>Conselho / UF (CRM/COREN)</label>
+              <input type="text" name="conselho_uf">
+            </div>
+            <div class="form-group">
+              <label>Unidade de Saúde de Vínculo</label>
+              <select name="unidade_id">
+                {% for u in unidades %}
+                  <option value="{{ u.id }}">{{ u.nome_unidade }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Função do Profissional</label>
+              <input type="text" name="funcao" required placeholder="Ex.: Enfermeiro, Médico Plantonista">
+            </div>
+            <div class="form-group">
+              <label>Tipo de Vínculo</label>
+              <select name="tipo_vinculo" id="cadVinculo" onchange="document.getElementById('cadImp').value = this.value==='PF' ? 11 : 15">
+                <option value="PF">PF (11%)</option>
+                <option value="PJ">PJ (15%)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>% Imposto Padrão</label>
+              <input type="number" step="0.01" name="percentual_imposto" id="cadImp" value="11">
+            </div>
+            <div class="form-group">
+              <label>Salário / Valor Bruto Base (R$)</label>
+              <input type="number" step="0.01" name="salario_base_bruto" value="0">
+            </div>
+            <div class="form-group">
+              <label>Valor Unitário Plantão Extra (R$)</label>
+              <input type="number" step="0.01" name="valor_plantao_unitario" value="0">
+            </div>
+            <div class="form-group">
+              <label>Complemento Piso Enfermagem (Isento R$)</label>
+              <input type="number" step="0.01" name="complemento_piso_enfermagem" value="0">
+            </div>
+            <div class="form-group">
+              <label>Data de Admissão</label>
+              <input type="date" name="data_admissao">
+            </div>
+            <div class="form-group">
+              <label>Custo de Admissão (Exames/Registro R$)</label>
+              <input type="number" step="0.01" name="custo_admissao" value="0">
+            </div>
+            <div class="form-group">
+              <label>Observação Admissão</label>
+              <input type="text" name="obs_admissao">
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <button type="submit" class="btn btn-primary">+ Cadastrar Profissional</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Corpo Clínico e Profissionais Cadastrados ({{ mun_atual.nome }})</h2>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Profissional</th>
+                <th>CPF/CNPJ</th>
+                <th>Conselho</th>
+                <th>Função</th>
+                <th>Unidade</th>
+                <th>Vínculo</th>
+                <th class="num">Base Bruta</th>
+                <th class="num">Piso Enf.</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in profissionais %}
+              <tr>
+                <td><strong>{{ p.nome_completo }}</strong></td>
+                <td>{{ p.cpf_cnpj }}</td>
+                <td>{{ p.conselho_uf }}</td>
+                <td>{{ p.funcao }}</td>
+                <td>{{ p.nome_unidade }}</td>
+                <td><span class="badge badge-{{ p.tipo_vinculo|lower }}">{{ p.tipo_vinculo }} ({{ p.percentual_imposto }}%)</span></td>
+                <td class="num">{{ p.salario_base_bruto | brl }}</td>
+                <td class="num">{{ p.complemento_piso_enfermagem | brl }}</td>
+                <td><span class="badge badge-{{ p.status_vinculo|lower }}">{{ p.status_vinculo }}</span></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- ==================== ABA 8: ADMISSÕES E DEMISSÕES ==================== -->
+    {% if aba == 'admissoes_demissoes' and mun_atual %}
+      <div class="card">
+        <div class="card-header">
+          <h2>16 & 17. Registrar Desligamento / Demissão e Custos Rescisórios</h2>
+        </div>
+        <form method="POST" action="/profissionais/demitir">
+          <input type="hidden" name="municipio_id" value="{{ mun_atual.id }}">
+          <input type="hidden" name="competencia_id" value="{{ comp_atual.id if comp_atual else '' }}">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Selecionar Profissional Ativo</label>
+              <select name="profissional_id" required>
+                {% for p in profissionais if p.status_vinculo == 'Ativo' %}
+                  <option value="{{ p.id }}">{{ p.nome_completo }} — {{ p.funcao }} ({{ p.tipo_vinculo }})</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Data da Demissão / Rescisão</label>
+              <input type="date" name="data_demissao" required>
+            </div>
+            <div class="form-group">
+              <label>Custos com Demissão / Rescisão (R$)</label>
+              <input type="number" step="0.01" name="custo_demissao" required>
+            </div>
+            <div class="form-group">
+              <label>Motivo / Observação da Rescisão</label>
+              <input type="text" name="motivo_demissao" required placeholder="Ex.: Término de contrato / Rescisão">
+            </div>
+          </div>
+          <div style="margin-top:12px;">
+            <button type="submit" class="btn btn-danger" style="padding:8px 16px; font-size:12.5px;">Registrar Demissão e Custos</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header">
+          <h2>Relatório de Admissões, Demissões e Custos Trabalhistas/Contratuais — {{ mun_atual.nome }}</h2>
+          {% if comp_atual %}
+          <a href="/exportar/excel/{{ comp_atual.id }}" class="btn btn-success">Extrair Relatório Admissões/Demissões (.XLSX)</a>
+          {% endif %}
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Profissional</th>
+                <th>Função</th>
+                <th>Vínculo</th>
+                <th>Status</th>
+                <th>Data Admissão</th>
+                <th class="num">Custo Admissão</th>
+                <th>Data Demissão</th>
+                <th class="num">Custo Demissão</th>
+                <th>Motivo / Obs.</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for p in admissoes_demissoes %}
+              <tr>
+                <td><strong>{{ p.nome_completo }}</strong><br><small>{{ p.cpf_cnpj }}</small></td>
+                <td>{{ p.funcao }}</td>
+                <td>{{ p.tipo_vinculo }}</td>
+                <td><span class="badge badge-{{ p.status_vinculo|lower }}">{{ p.status_vinculo }}</span></td>
+                <td>{{ p.data_admissao or '-' }}</td>
+                <td class="num">{{ p.custo_admissao | brl }}</td>
+                <td>{{ p.data_demissao or '-' }}</td>
+                <td class="num" style="color:#B91C1C;">{{ p.custo_demissao | brl }}</td>
+                <td>{{ p.motivo_demissao or p.obs_admissao or '-' }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- ==================== ABA 9: PRESTAÇÃO DE CONTAS (ANEXOS 1 E 2) ==================== -->
+    {% if aba == 'prestacao_contas' and mun_atual and comp_atual %}
+      <div class="card">
+        <div class="card-header">
+          <h2>21. Extração Oficial de Prestação de Contas (Baseada nos Anexos 1 e 2)</h2>
+          <div style="display:flex; gap:10px;">
+            <a href="/exportar/excel/{{ comp_atual.id }}" class="btn btn-success">1. Baixar Planilha Controle Mensal (Anexo 1 .XLSX)</a>
+            <a href="/exportar/docx/{{ comp_atual.id }}" class="btn btn-primary">2. Baixar Relatório Técnico & Contas (Anexo 2 .DOCX)</a>
+          </div>
+        </div>
+        <p style="color:#475569; margin-bottom:14px;">
+          Os documentos acima são gerados automaticamente com a logomarca oficial do <strong>INOVAS PE</strong>, dados fixos do instrumento contratual, folha analítica separada por blocos, conciliação financeira, campanhas/ações de saúde e produção assistencial consolidada (BDPs / Atos Únicos).
+        </p>
+
+        <h3 style="font-size:14px; color:#0B2E59; margin-bottom:8px;">Lançar Produção Assistencial (BDPs e Atos Consolidados — Anexo 1 Aba 03)</h3>
+        <form method="POST" action="/producao/lancar">
+          <input type="hidden" name="municipio_id" value="{{ mun_atual.id }}">
+          <input type="hidden" name="competencia_id" value="{{ comp_atual.id }}">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Unidade de Saúde</label>
+              <select name="unidade_id">
+                {% for u in unidades %}
+                  <option value="{{ u.id }}">{{ u.nome_unidade }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Profissional</label>
+              <select name="profissional_id">
+                {% for p in profissionais %}
+                  <option value="{{ p.id }}">{{ p.nome_completo }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Frente / Meta Contratual</label>
+              <select name="frente_meta">
+                {% for mt in metas %}
+                  <option value="{{ mt.frente_assistencial }}">{{ mt.frente_assistencial }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Código SIGTAP</label>
+              <input type="text" name="codigo_sigtap" placeholder="Ex.: 03.01.01.007-2">
+            </div>
+            <div class="form-group">
+              <label>Descrição do Procedimento</label>
+              <input type="text" name="descricao_procedimento" required>
+            </div>
+            <div class="form-group">
+              <label>Qtd. Participações (BDP)</label>
+              <input type="number" name="qtd_participacoes" required>
+            </div>
+            <div class="form-group">
+              <label>Fator Ato Único (1.0 Principal / 0.0 Coexec.)</label>
+              <select name="fator_ato_unico">
+                <option value="1.0">1.0 — Ato Principal</option>
+                <option value="0.0">0.0 — Coexecução / Anestesia</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Documento de Origem</label>
+              <input type="text" name="doc_origem" value="BDP">
+            </div>
+          </div>
+          <div style="margin-top:10px;">
+            <button type="submit" class="btn btn-blue">+ Registrar Produção Assistencial</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="card">
+        <div class="card-header"><h2>Produção Lançada na Competência ({{ comp_atual.competencia_str }})</h2></div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>Unidade</th>
+                <th>Profissional</th>
+                <th>Frente</th>
+                <th>SIGTAP</th>
+                <th>Procedimento</th>
+                <th class="num">Partic. BDP</th>
+                <th class="num">Fator</th>
+                <th class="num">Atos Consol.</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for pr in producoes %}
+              <tr>
+                <td>{{ pr.nome_unidade }}</td>
+                <td>{{ pr.nome_completo }}</td>
+                <td>{{ pr.frente_meta }}</td>
+                <td>{{ pr.codigo_sigtap }}</td>
+                <td>{{ pr.descricao_procedimento }}</td>
+                <td class="num">{{ pr.qtd_participacoes }}</td>
+                <td class="num">{{ pr.fator_ato_unico }}</td>
+                <td class="num"><strong>{{ pr.qtd_atos_consolidados }}</strong></td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% endif %}
+
+    <!-- ==================== ABA 10: CADASTRO DO MUNICÍPIO, CONTRATO E UNIDADES ==================== -->
+    {% if aba == 'cadastro_municipio' %}
+      <div class="card">
+        <div class="card-header">
+          <h2>20. Cadastro do Município Contratante e Dados Fixos do Instrumento</h2>
+        </div>
+        <form method="POST" action="/municipios/salvar">
+          <input type="hidden" name="id" value="{{ mun_atual.id if mun_atual else '' }}">
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Nome do Município</label>
+              <input type="text" name="nome" value="{{ mun_atual.nome if mun_atual else '' }}" required>
+            </div>
+            <div class="form-group">
+              <label>UF</label>
+              <input type="text" name="uf" value="{{ mun_atual.uf if mun_atual else 'PE' }}" maxlength="2" required>
+            </div>
+            <div class="form-group">
+              <label>Órgão Contratante</label>
+              <input type="text" name="contratante" value="{{ mun_atual.contratante if mun_atual else 'Fundo Municipal de Saúde' }}" required>
+            </div>
+            <div class="form-group">
+              <label>CNPJ do Contratante</label>
+              <input type="text" name="cnpj_contratante" value="{{ mun_atual.cnpj_contratante if mun_atual else '' }}">
+            </div>
+            <div class="form-group">
+              <label>Entidade Executora</label>
+              <input type="text" name="executora" value="{{ mun_atual.executora if mun_atual else 'INOVAS PE - Instituto de Inovação e Assistência em Saúde de Pernambuco' }}" required>
+            </div>
+            <div class="form-group">
+              <label>CNPJ Executora</label>
+              <input type="text" name="cnpj_executora" value="{{ mun_atual.cnpj_executora if mun_atual else '05.391.279/0001-03' }}" required>
+            </div>
+            <div class="form-group">
+              <label>Contrato / Termo</label>
+              <input type="text" name="instrumento_contrato" value="{{ mun_atual.instrumento_contrato if mun_atual else '' }}">
+            </div>
+            <div class="form-group">
+              <label>Processo Licitatório</label>
+              <input type="text" name="processo_licitatorio" value="{{ mun_atual.processo_licitatorio if mun_atual else '' }}">
+            </div>
+            <div class="form-group">
+              <label>Credenciamento</label>
+              <input type="text" name="credenciamento" value="{{ mun_atual.credenciamento if mun_atual else '' }}">
+            </div>
+            <div class="form-group">
+              <label>Vigência Início</label>
+              <input type="date" name="vigencia_inicio" value="{{ mun_atual.vigencia_inicio if mun_atual else '' }}">
+            </div>
+            <div class="form-group">
+              <label>Vigência Fim</label>
+              <input type="date" name="vigencia_fim" value="{{ mun_atual.vigencia_fim if mun_atual else '' }}">
+            </div>
+            <div class="form-group">
+              <label>Valor Global do Contrato (R$)</label>
+              <input type="number" step="0.01" name="valor_global" value="{{ mun_atual.valor_global if mun_atual else 0 }}">
+            </div>
+            <div class="form-group">
+              <label>% Operacionalização Padrão</label>
+              <input type="number" step="0.01" name="percentual_operacionalizacao_padrao" value="{{ mun_atual.percentual_operacionalizacao_padrao if mun_atual else 10 }}">
+            </div>
+            <div class="form-group">
+              <label>Conta Corrente Vinculada</label>
+              <input type="text" name="conta_corrente" value="{{ mun_atual.conta_corrente if mun_atual else '' }}">
+            </div>
+            <div class="form-group">
+              <label>Conta Aplicação Vinculada</label>
+              <input type="text" name="conta_aplicacao" value="{{ mun_atual.conta_aplicacao if mun_atual else '' }}">
+            </div>
+            <div class="form-group">
+              <label>Responsável Técnico</label>
+              <input type="text" name="responsavel_tecnico" value="{{ mun_atual.responsavel_tecnico if mun_atual else '' }}">
+            </div>
+            <div class="form-group">
+              <label>Registro Profissional (CRM/COREN/CRA)</label>
+              <input type="text" name="registro_profissional" value="{{ mun_atual.registro_profissional if mun_atual else '' }}">
+            </div>
+          </div>
+          <div style="margin-top:12px; display:flex; gap:10px;">
+            <button type="submit" class="btn btn-primary">Salvar Alterações no Município Atual</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Cadastrar Novo Município -->
+      <div class="card">
+        <div class="card-header"><h2>Cadastrar Novo Município Contratante</h2></div>
+        <form method="POST" action="/municipios/salvar">
+          <div class="form-grid">
+            <div class="form-group"><label>Cidade</label><input type="text" name="nome" required placeholder="Ex.: Caruaru"></div>
+            <div class="form-group"><label>UF</label><input type="text" name="uf" value="PE" maxlength="2"></div>
+            <div class="form-group"><label>Contratante</label><input type="text" name="contratante" value="Fundo Municipal de Saúde"></div>
+            <div class="form-group"><label>CNPJ Contratante</label><input type="text" name="cnpj_contratante"></div>
+            <div class="form-group"><label>Contrato</label><input type="text" name="instrumento_contrato"></div>
+            <div class="form-group"><label>Processo</label><input type="text" name="processo_licitatorio"></div>
+            <div class="form-group"><label>Credenciamento</label><input type="text" name="credenciamento"></div>
+            <div class="form-group"><label>Valor Global (R$)</label><input type="number" step="0.01" name="valor_global" value="0"></div>
+            <div class="form-group"><label>% Operacionalização</label><input type="number" step="0.01" name="percentual_operacionalizacao_padrao" value="10"></div>
+          </div>
+          <div style="margin-top:10px;">
+            <button type="submit" class="btn btn-blue">+ Adicionar Novo Município</button>
+          </div>
+        </form>
+      </div>
+
+      {% if mun_atual %}
+      <div class="card">
+        <div class="card-header"><h2>2. Unidades de Saúde Vinculadas a {{ mun_atual.nome }}</h2></div>
+        <form method="POST" action="/unidades/adicionar" style="margin-bottom:14px;">
+          <input type="hidden" name="municipio_id" value="{{ mun_atual.id }}">
+          <input type="hidden" name="competencia_id" value="{{ comp_atual.id if comp_atual else '' }}">
+          <div class="form-grid">
+            <div class="form-group"><label>Código</label><input type="text" name="cod_unidade" placeholder="Ex.: UPA_01"></div>
+            <div class="form-group"><label>Nome da Unidade</label><input type="text" name="nome_unidade" required></div>
+            <div class="form-group"><label>Nível de Atenção</label><input type="text" name="nivel_atencao" placeholder="Atenção Hospitalar / APS"></div>
+            <div class="form-group"><label>CNES</label><input type="text" name="cnes"></div>
+            <div class="form-group"><label>Endereço / Bairro</label><input type="text" name="endereco_bairro"></div>
+            <div class="form-group"><label>Responsável Local</label><input type="text" name="responsavel_local"></div>
+          </div>
+          <div style="margin-top:10px;">
+            <button type="submit" class="btn btn-primary">+ Cadastrar Unidade</button>
+          </div>
+        </form>
+        <table>
+          <thead><tr><th>Código</th><th>Unidade</th><th>Nível</th><th>CNES</th><th>Endereço</th><th>Responsável</th></tr></thead>
+          <tbody>
+            {% for u in unidades %}
+            <tr>
+              <td><strong>{{ u.cod_unidade }}</strong></td>
+              <td>{{ u.nome_unidade }}</td>
+              <td>{{ u.nivel_atencao }}</td>
+              <td>{{ u.cnes }}</td>
+              <td>{{ u.endereco_bairro }}</td>
+              <td>{{ u.responsavel_local }}</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% endif %}
+    {% endif %}
+
+  </main>
+
+  <script>
+    function brlFormat(v) {
+      return v.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' });
+    }
+
+    function preencherDadosProf() {
+      const sel = document.getElementById('selProf');
+      const opt = sel.options[sel.selectedIndex];
+      if (!opt || !opt.value) return;
+      document.getElementById('selUnidade').value = opt.dataset.unidade;
+      document.getElementById('inpFuncao').value = opt.dataset.funcao || '';
+      document.getElementById('selVinculo').value = opt.dataset.vinculo || 'PF';
+      document.getElementById('inpPctImposto').value = opt.dataset.imposto || (opt.dataset.vinculo === 'PJ' ? 15 : 11);
+      document.getElementById('inpBruto').value = opt.dataset.bruto || 0;
+      document.getElementById('inpValPlantao').value = opt.dataset.plantao || 0;
+      document.getElementById('inpPiso').value = opt.dataset.piso || 0;
+      recalcularFolha();
+    }
+
+    function ajustarImpostoPadrao() {
+      const vinc = document.getElementById('selVinculo').value;
+      document.getElementById('inpPctImposto').value = (vinc === 'PJ') ? 15 : 11;
+      recalcularFolha();
+    }
+
+    function recalcularFolha() {
+      const bruto = parseFloat(document.getElementById('inpBruto')?.value || 0);
+      const valP = parseFloat(document.getElementById('inpValPlantao')?.value || 0);
+      const qtdP = parseFloat(document.getElementById('inpQtdPlantao')?.value || 0);
+      const pctImp = parseFloat(document.getElementById('inpPctImposto')?.value || 0);
+      const piso = parseFloat(document.getElementById('inpPiso')?.value || 0);
+      const acresc = parseFloat(document.getElementById('inpAcresc')?.value || 0);
+      const desc = parseFloat(document.getElementById('inpDesc')?.value || 0);
+
+      const totPlantoes = valP * qtdP;
+      const brutoTrib = bruto + totPlantoes + acresc;
+      const imposto = brutoTrib * (pctImp / 100.0);
+      const liquido = (brutoTrib - imposto - desc) + piso;
+
+      if (document.getElementById('prevPlantoes')) {
+        document.getElementById('prevPlantoes').innerText = brlFormat(totPlantoes);
+        document.getElementById('prevBrutoTrib').innerText = brlFormat(brutoTrib);
+        document.getElementById('prevImposto').innerText = brlFormat(imposto);
+        document.getElementById('prevPiso').innerText = brlFormat(piso);
+        document.getElementById('prevLiquido').innerText = brlFormat(liquido);
+      }
+    }
+  </script>
+</body>
+</html>

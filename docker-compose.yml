@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: inovas_folha_db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-inovas_folha}
+      POSTGRES_USER: ${POSTGRES_USER:-inovas}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-inovas_secret_2026}
+      TZ: America/Maceio
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-inovas} -d ${POSTGRES_DB:-inovas_folha}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: inovas_folha_sistema
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "8501:8501"
+    environment:
+      TZ: America/Maceio
+      DOCKER_CONTAINER: "true"
+      DATABASE_URL: postgresql://${POSTGRES_USER:-inovas}:${POSTGRES_PASSWORD:-inovas_secret_2026}@db:5432/${POSTGRES_DB:-inovas_folha}
+      EXPORT_DIR: /app/exports
+    volumes:
+      - ./exports:/app/exports
+
+volumes:
+  pg_data:
+    driver: local
