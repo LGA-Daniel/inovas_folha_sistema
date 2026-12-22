@@ -14,8 +14,8 @@ from services.core import (
 EXPORT_DIR = os.environ.get("EXPORT_DIR", os.path.join(os.path.dirname(os.path.dirname(__file__)), "exports"))
 
 
-def render_prestacao_contas(mun_atual, comp_atual):
-    st.subheader(f"Prestação de Contas & Exportações — {mun_atual['nome']} ({comp_atual['competencia_str']})")
+def render_prestacao_contas(contrato_atual, comp_atual):
+    st.subheader(f"Prestação de Contas & Exportações ({comp_atual['competencia_str']})")
 
     col_e1, col_e2 = st.columns(2)
     with col_e1:
@@ -47,9 +47,9 @@ def render_prestacao_contas(mun_atual, comp_atual):
             )
 
     st.divider()
-    unidades = listar_unidades(mun_atual["id"])
-    profs = listar_profissionais(mun_atual["id"])
-    metas = listar_metas(mun_atual["id"])
+    unidades = listar_unidades(contrato_atual["id"])
+    profs = listar_profissionais(contrato_atual["id"])
+    metas = listar_metas(contrato_atual["id"])
 
     with st.expander("Lançar Produção Assistencial (BDP / Atos Consolidados)"):
         with st.form("form_producao"):
@@ -75,7 +75,7 @@ def render_prestacao_contas(mun_atual, comp_atual):
             if st.form_submit_button("Lançar Produção"):
                 lancar_producao(
                     comp_atual["id"],
-                    mun_atual["id"],
+                    contrato_atual["id"],
                     {
                         "unidade_id": uni_map.get(uni_sel),
                         "profissional_id": prof_map.get(prof_sel),

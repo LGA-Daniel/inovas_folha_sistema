@@ -29,12 +29,22 @@ services:
         condition: service_healthy
     ports:
       - "8501:8501"
+    entrypoint: []
+    command:
+      - /bin/sh
+      - -c
+      - |
+        mkdir -p /app/exports
+        python -c "from database import init_db; init_db()"
+        exec streamlit run streamlit_app.py --server.address=0.0.0.0 --server.port=8501 --server.headless=true --browser.gatherUsageStats=false
     environment:
       TZ: America/Maceio
       DOCKER_CONTAINER: "true"
       DATABASE_URL: postgresql://${POSTGRES_USER:-inovas}:${POSTGRES_PASSWORD:-inovas_secret_2026}@db:5432/${POSTGRES_DB:-inovas_folha}
       EXPORT_DIR: /app/exports
+      STREAMLIT_SERVER_RUN_ON_SAVE: "true"
     volumes:
+      - .:/app
       - ./exports:/app/exports
 
 volumes:
